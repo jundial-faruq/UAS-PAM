@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS bonwarung;
-USE bonwarung;
+CREATE DATABASE IF NOT EXISTS bonwarung_uas;
+USE bonwarung_uas;
 CREATE TABLE pengguna (
   id_pengguna INT AUTO_INCREMENT PRIMARY KEY,
   nama VARCHAR(100) NOT NULL,
