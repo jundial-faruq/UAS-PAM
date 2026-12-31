@@ -27,8 +27,9 @@ class MainActivity : ComponentActivity() {
                 val nav = rememberNavController()
                 val rute = nav.currentBackStackEntryAsState().value?.destination?.route
                 Scaffold(Modifier.fillMaxSize(), bottomBar = {
-                    if (rute == "pelanggan" || rute == "kasbon" || rute == "pembayaran") NavigationBar {
-                        listOf("pelanggan" to "Pelanggan", "kasbon" to "Kasbon", "pembayaran" to "Pembayaran").forEach { (tujuan, label) ->
+                    if (rute == "pelanggan" || rute == "kasbon" || rute == "pembayaran" || rute == "staf") NavigationBar {
+                        listOf("pelanggan" to "Pelanggan", "kasbon" to "Kasbon", "pembayaran" to "Pembayaran", "staf" to "Staf")
+                            .filter { it.first != "staf" || Api.peran == "pemilik" }.forEach { (tujuan, label) ->
                             NavigationBarItem(rute == tujuan, {
                                 nav.navigate(tujuan) { popUpTo("pelanggan"); launchSingleTop = true }
                             }, icon = {}, label = { Text(label) })
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         composable("pelanggan/{id}") {
                             LayarDetailPelanggan(isi, it.arguments?.getString("id")!!.toInt(), { nav.popBackStack() }, { k -> nav.navigate("detail/$k") })
                         }
+                        composable("staf") { LayarStaf(isi) }
                         composable("pembayaran") { LayarPembayaran(isi, { nav.navigate("detail/$it") }) }
                         composable("kasbon") { LayarKasbon(isi, { nav.navigate("detail/$it") }) }
                         composable("detail/{id}") { LayarDetailKasbon(isi, it.arguments?.getString("id")!!.toInt(), { nav.popBackStack() }) }

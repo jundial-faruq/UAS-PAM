@@ -9,12 +9,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun Isian(nilai: String, label: String, ubah: (String) -> Unit) {
-    OutlinedTextField(nilai, ubah, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true)
+    OutlinedTextField(nilai, ubah, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true,
+        visualTransformation = if (label.startsWith("Kata sandi")) PasswordVisualTransformation() else VisualTransformation.None)
 }
 
 @Composable
