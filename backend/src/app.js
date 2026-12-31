@@ -4,6 +4,7 @@ app.use(express.json());
 app.use((req, res, next) => { req.body ??= {}; next(); });
 app.use('/auth', require('./routes/auth'));
 app.use('/pelanggan', require('./util').auth, require('./routes/pelanggan'));
+app.use('/kasbon', require('./util').auth, require('./routes/kasbon'));
 app.use((err, req, res, next) => {
   let status = err.status || 500, pesan = err.message;
   if (err.code === 'ER_ROW_IS_REFERENCED_2') { status = 409; pesan = 'Data masih dipakai transaksi'; }
