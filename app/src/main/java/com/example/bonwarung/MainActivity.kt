@@ -6,10 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.bonwarung.ui.theme.BonWarungTheme
 
@@ -20,7 +25,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             BonWarungTheme {
                 val nav = rememberNavController()
-                Scaffold(Modifier.fillMaxSize()) { inner ->
+                val rute = nav.currentBackStackEntryAsState().value?.destination?.route
+                Scaffold(Modifier.fillMaxSize(), bottomBar = {
+                    if (rute == "pelanggan" || rute == "kasbon") NavigationBar {
+                        listOf("pelanggan" to "Pelanggan", "kasbon" to "Kasbon").forEach { (tujuan, label) ->
+                            NavigationBarItem(rute == tujuan, {
+                                nav.navigate(tujuan) { popUpTo("pelanggan"); launchSingleTop = true }
+                            }, icon = {}, label = { Text(label) })
+                        }
+                    }
+                }) { inner ->
                     val isi = Modifier.fillMaxSize().padding(inner)
                     NavHost(nav, startDestination = "masuk") {
                         composable("masuk") {
@@ -29,6 +43,8 @@ class MainActivity : ComponentActivity() {
                             })
                         }
                         composable("pelanggan") { LayarPelanggan(isi) }
+                        composable("kasbon") { LayarKasbon(isi, { nav.navigate("detail/$it") }) }
+                        composable("detail/{id}") { LayarDetailKasbon(isi, it.arguments?.getString("id")!!.toInt()) }
                     }
                 }
             }

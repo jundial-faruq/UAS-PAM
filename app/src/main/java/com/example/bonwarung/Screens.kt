@@ -12,12 +12,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-private fun Isian(nilai: String, label: String, ubah: (String) -> Unit) {
+fun Isian(nilai: String, label: String, ubah: (String) -> Unit) {
     OutlinedTextField(nilai, ubah, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true)
 }
 
 @Composable
-private fun Status(vm: DasarViewModel) {
+fun Status(vm: DasarViewModel) {
     if (vm.memuat) LinearProgressIndicator(Modifier.fillMaxWidth())
     if (vm.pesan.isNotEmpty()) Text(vm.pesan, color = MaterialTheme.colorScheme.error)
 }
