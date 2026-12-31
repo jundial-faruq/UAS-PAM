@@ -19,13 +19,13 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-private fun rupiah(n: Long) = "Rp" + NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(n)
+fun rupiah(n: Long) = "Rp" + NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(n)
 private fun format(pola: String) = SimpleDateFormat(pola, Locale.US).apply { isLenient = false }
-private fun keServer(t: String): String? = try {
+fun keServer(t: String): String? = try {
     if (!Regex("\\d{2}-\\d{2}-\\d{4}").matches(t)) null
     else format("yyyy-MM-dd").format(format("dd-MM-yyyy").parse(t)!!)
 } catch (e: ParseException) { null }
-private fun keLayar(t: String) = t.split("-").reversed().joinToString("-")
+fun keLayar(t: String) = t.split("-").reversed().joinToString("-")
 private fun mingguDepan() = format("dd-MM-yyyy")
     .format(Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, 7) }.time)
 
@@ -43,9 +43,15 @@ class KasbonViewModel : DasarViewModel() {
     var detail by mutableStateOf<JSONObject?>(null)
         private set
 
+    var status by mutableStateOf("")
+    var tanggal by mutableStateOf("")
+
     private suspend fun ambil(cari: String) {
         val q = URLEncoder.encode(cari, "UTF-8")
-        daftar = JSONArray(Api.request("GET", "/kasbon?q=$q")).objek()
+        var path = "/kasbon?q=$q"
+        if (status.isNotEmpty()) path += "&status=" + URLEncoder.encode(status, "UTF-8")
+        keServer(tanggal)?.let { path += "&tanggal=$it" }
+        daftar = JSONArray(Api.request("GET", path)).objek()
     }
 
     fun muat(cari: String = "") = jalankan {
@@ -99,6 +105,12 @@ fun LayarKasbon(modifier: Modifier, buka: (Int) -> Unit, vm: KasbonViewModel = v
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Kasbon", style = MaterialTheme.typography.headlineSmall)
         Isian(cari, "Cari nama pelanggan") { cari = it; vm.muat(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("", "Belum Lunas", "Cicilan", "Lunas").forEach { s ->
+                FilterChip(vm.status == s, { vm.status = s; vm.muat(cari) }, label = { Text(s.ifEmpty { "Semua" }) })
+            }
+        }
+        Isian(vm.tanggal, "Tanggal kasbon (DD-MM-YYYY)") { vm.tanggal = it; vm.muat(cari) }
         Button({ tambah = !tambah }) { Text(if (tambah) "Batal" else "Tambah") }
         if (tambah) {
             Box {
@@ -134,27 +146,24 @@ fun LayarKasbon(modifier: Modifier, buka: (Int) -> Unit, vm: KasbonViewModel = v
 }
 
 @Composable
-fun LayarDetailKasbon(modifier: Modifier, id: Int, vm: KasbonViewModel = viewModel()) {
+fun LayarDetailKasbon(modifier: Modifier, id: Int, kembali: () -> Unit, vm: KasbonViewModel = viewModel()) {
     var jumlah by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(id) { vm.muatDetail(id) }
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val kembali = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher; TextButton({ kembali?.onBackPressed() }) { Text("< Kembali") }; Text("Detail Kasbon", style = MaterialTheme.typography.headlineSmall)
+        TextButton(kembali) { Text("< Kembali") }
+        Text("Detail Kasbon", style = MaterialTheme.typography.headlineSmall)
         Status(vm)
         val k = vm.detail ?: return@Column
         Text(k.getString("nama_pelanggan"), style = MaterialTheme.typography.titleLarge)
         Text(k.ringkas())
+        AksiKasbon(k, { vm.muatDetail(id) }, kembali)
         if (k.getLong("sisa") > 0) {
             Isian(jumlah, "Jumlah pembayaran (Rp)") { jumlah = it }
             Button({ vm.bayar(id, jumlah) { jumlah = "" } }, enabled = !vm.memuat) { Text("Catat pembayaran") }
         }
         Text("Riwayat pembayaran", style = MaterialTheme.typography.titleMedium)
         LazyColumn {
-            items(k.getJSONArray("pembayaran").objek()) { b ->
-                ListItem(
-                    headlineContent = { Text(rupiah(b.getLong("jumlah_pembayaran"))) },
-                    supportingContent = { Text(keLayar(b.getString("tanggal_pembayaran"))) }
-                )
-            }
+            items(k.getJSONArray("pembayaran").objek()) { b -> BarisBayar(b, { vm.muatDetail(id) }) }
         }
     }
 }

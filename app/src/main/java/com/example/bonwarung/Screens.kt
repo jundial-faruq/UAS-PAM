@@ -1,5 +1,6 @@
 package com.example.bonwarung
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,7 +42,7 @@ fun LayarMasuk(modifier: Modifier, berhasil: () -> Unit, vm: MasukViewModel = vi
 }
 
 @Composable
-fun LayarPelanggan(modifier: Modifier, vm: PelangganViewModel = viewModel()) {
+fun LayarPelanggan(modifier: Modifier, buka: (Int) -> Unit, vm: PelangganViewModel = viewModel()) {
     var cari by rememberSaveable { mutableStateOf("") }
     var nama by rememberSaveable { mutableStateOf("") }
     var telepon by rememberSaveable { mutableStateOf("") }
@@ -63,7 +64,8 @@ fun LayarPelanggan(modifier: Modifier, vm: PelangganViewModel = viewModel()) {
         Status(vm)
         LazyColumn {
             items(vm.daftar, key = { it.id }) {
-                ListItem(headlineContent = { Text(it.nama) }, supportingContent = { Text(it.telepon) })
+                ListItem(headlineContent = { Text(it.nama) }, supportingContent = { Text(it.telepon) },
+                    modifier = Modifier.clickable { buka(it.id) })
                 HorizontalDivider()
             }
         }
